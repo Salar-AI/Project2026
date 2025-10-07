@@ -1,0 +1,5 @@
+[
+  { "mesh_size_mm": 40, "twine_diameter_mm": 0.8, "color": "Black", "weight_per_m2": 0.18, "breaking_strength_kg": 450, "price_per_kg_usd": 18.5 },
+  { "mesh_size_mm": 25, "twine_diameter_mm": 0.9, "color": "White", "weight_per_m2": 0.21, "breaking_strength_kg": 480, "price_per_kg_usd": 19.5 },
+  { "mesh_size_mm": 19, "twine_diameter_mm": 1.0, "color": "Black", "weight_per_m2": 0.26, "breaking_strength_kg": 520, "price_per_kg_usd": 20.0 }
+]
