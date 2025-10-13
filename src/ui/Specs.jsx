@@ -1,7 +1,7 @@
 export default function Specs(){
   return (
     <section className="card" id="specs">
-      <h2 className="text-2xl font-semibold text-gray-900">NEXTULTRA Technical Specs</h2>
+      <h2 className="text-2xl font-semibold text-gray-900">NextULTRA Technical Specs</h2>
       <div className="overflow-x-auto mt-6">
         <table className="w-full text-sm">
               <thead className="text-gray-900 font-semibold">
