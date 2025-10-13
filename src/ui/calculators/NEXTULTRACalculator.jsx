@@ -249,6 +249,7 @@ export default function NEXTULTRACalculator(){
               value={pricePerKg} 
               onChange={e=>setPricePerKg(parseFloat(e.target.value))}
             />
+            <p className="text-xs text-gray-500 mt-1">For demonstration purposes. Users can estimate their own cost using the calculator for a project.</p>
           </div>
         </div>
 
