@@ -23,7 +23,7 @@ export default function NEXTULTRACalculator(){
   const [baleWeight, setBaleWeight] = useState('')
   const [V, setV] = useState(20) // m/s (≈ 45 mph)
   const [rho, setRho] = useState(1.225) // air density kg/m3
-  const [pricePerKg, setPricePerKg] = useState(parseFloat(import.meta.env.VITE_DEFAULT_PRICE_PER_KG || '19.5'))
+  const [pricePerKg, setPricePerKg] = useState(parseFloat(import.meta.env.VITE_DEFAULT_PRICE_PER_KG || '50'))
   const [ropeMaterial, setRopeMaterial] = useState('polyester')
   const [ropeDiameter, setRopeDiameter] = useState('5/16')
 
@@ -41,6 +41,44 @@ export default function NEXTULTRACalculator(){
   // Calculate area and cost
   const { m2, ft2 } = areaSq(length, height, unit)
   const { weight_kg, cost } = estimateWeightCost(m2, weightPerM2, pricePerKg)
+  
+  // Calculate rope border weight
+  const calculateRopeWeight = () => {
+    // Convert dimensions to meters for calculation
+    const lengthM = unit === 'ft' ? length * 0.3048 : length
+    const heightM = unit === 'ft' ? height * 0.3048 : height
+    
+    // Calculate perimeter (2 * length + 2 * height)
+    const perimeterM = 2 * (lengthM + heightM)
+    
+    // Rope weight per meter based on material and diameter
+    const ropeWeights = {
+      'polyester': {
+        '1/4': 0.045, // kg/m
+        '5/16': 0.070,
+        '3/8': 0.100
+      },
+      'hmpe': {
+        '1/4': 0.025, // kg/m (lighter than polyester)
+        '5/16': 0.040,
+        '3/8': 0.060
+      }
+    }
+    
+    const weightPerMeter = ropeWeights[ropeMaterial]?.[ropeDiameter] || 0.070
+    const ropeWeightKg = perimeterM * weightPerMeter
+    
+    return {
+      perimeterM,
+      perimeterFt: perimeterM * 3.28084,
+      weightPerMeter,
+      ropeWeightKg,
+      ropeWeightLbs: ropeWeightKg * 2.205
+    }
+  }
+  
+  const ropeData = calculateRopeWeight()
+  const totalWeightWithRope = weight_kg + ropeData.ropeWeightKg
   
   // Calculate bale area from weight
   const baleWeightKg = parseFloat(baleWeight) || 0
@@ -69,10 +107,12 @@ export default function NEXTULTRACalculator(){
           ropeDiameter,
           solidity: solidity * 100,
           dragForce: F,
-          totalDragForce: F * m2
+          totalDragForce: F * m2,
+          ropeWeight: ropeData.ropeWeightKg,
+          totalWeightWithRope: totalWeightWithRope
         }
         localStorage.setItem('nextultra-calculator-data', JSON.stringify(calculatorData))
-      }, [nettingType, length, height, unit, m2, ft2, mesh, pattern, V, Cd, weight_kg, cost, ropeMaterial, ropeDiameter, solidity, F])
+      }, [nettingType, length, height, unit, m2, ft2, mesh, pattern, V, Cd, weight_kg, cost, ropeMaterial, ropeDiameter, solidity, F, ropeData.ropeWeightKg, totalWeightWithRope])
 
   // Export to Excel function
   const exportToExcel = () => {
@@ -112,6 +152,12 @@ export default function NEXTULTRACalculator(){
       ['BORDER ROPE', ''],
       ['Material', ropeMaterial.charAt(0).toUpperCase() + ropeMaterial.slice(1)],
       ['Diameter', `${ropeDiameter} inch`],
+      ['Perimeter', `${ropeData.perimeterM.toFixed(2)} m (${ropeData.perimeterFt.toFixed(1)} ft)`],
+      ['Rope Weight', `${ropeData.ropeWeightKg.toFixed(2)} kg (${ropeData.ropeWeightLbs.toFixed(1)} lbs)`],
+      ['Weight per meter', `${ropeData.weightPerMeter.toFixed(3)} kg/m`],
+      [''],
+      ['TOTAL WEIGHT WITH ROPE', ''],
+      ['Total Weight', `${totalWeightWithRope.toFixed(2)} kg (${(totalWeightWithRope * 2.205).toFixed(1)} lbs)`],
     ]
 
     // Add bale analysis if bale weight is provided
@@ -150,8 +196,7 @@ export default function NEXTULTRACalculator(){
 
   return (
     <div className="card">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-semibold">NEXTULTRA Complete Calculator</h2>
+      <div className="flex justify-end items-center mb-6">
             <button 
               onClick={exportToExcel}
               className="btn flex items-center gap-2"
@@ -389,7 +434,7 @@ export default function NEXTULTRACalculator(){
               <div className="font-mono text-sm text-gray-900">{ft2.toFixed(1)} ft²</div>
             </div>
             <div className="text-center">
-              <div className="text-sm text-gray-900 font-medium">Panel Weight</div>
+              <div className="text-sm text-gray-900 font-medium">Netting Weight</div>
               <div className="font-mono text-lg text-gray-900">{weight_kg.toFixed(2)} kg</div>
               <div className="font-mono text-sm text-gray-900">{(weight_kg * 2.205).toFixed(1)} lbs</div>
             </div>
@@ -407,8 +452,52 @@ export default function NEXTULTRACalculator(){
         </div>
       </div>
 
+      {/* Rope Border Analysis */}
+      <div className="mt-6">
+        <h3 className="text-lg font-medium text-gray-900 mb-4">Rope Border Analysis</h3>
+        <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="text-center">
+              <div className="text-sm text-gray-900 font-medium">Rope Material</div>
+              <div className="font-mono text-lg text-gray-900 capitalize">{ropeMaterial}</div>
+              <div className="font-mono text-sm text-gray-900">{ropeDiameter}" diameter</div>
+            </div>
+            <div className="text-center">
+              <div className="text-sm text-gray-900 font-medium">Perimeter</div>
+              <div className="font-mono text-lg text-gray-900">{ropeData.perimeterM.toFixed(2)} m</div>
+              <div className="font-mono text-sm text-gray-900">{ropeData.perimeterFt.toFixed(1)} ft</div>
+            </div>
+            <div className="text-center">
+              <div className="text-sm text-gray-900 font-medium">Rope Weight</div>
+              <div className="font-mono text-lg text-gray-900">{ropeData.ropeWeightKg.toFixed(2)} kg</div>
+              <div className="font-mono text-sm text-gray-900">{ropeData.ropeWeightLbs.toFixed(1)} lbs</div>
+            </div>
+            <div className="text-center">
+              <div className="text-sm text-gray-900 font-medium">Weight per meter</div>
+              <div className="font-mono text-lg text-gray-900">{ropeData.weightPerMeter.toFixed(3)} kg/m</div>
+              <div className="font-mono text-sm text-gray-900">{(ropeData.weightPerMeter * 2.205).toFixed(3)} lbs/ft</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Total Weight with Rope */}
+      <div className="mt-6">
+        <h3 className="text-lg font-medium text-gray-900 mb-4">Total Weight with Rope Border</h3>
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+          <div className="text-center">
+            <div className="text-sm text-gray-900 font-medium mb-2">Complete Panel Weight (Netting + Rope Border)</div>
+            <div className="font-mono text-2xl text-gray-900 font-bold">{totalWeightWithRope.toFixed(2)} kg</div>
+            <div className="font-mono text-lg text-gray-900">{(totalWeightWithRope * 2.205).toFixed(1)} lbs</div>
+            <div className="text-xs text-gray-600 mt-2">
+              Netting: {weight_kg.toFixed(2)} kg + Rope: {ropeData.ropeWeightKg.toFixed(2)} kg
+            </div>
+          </div>
+        </div>
+      </div>
+
           {/* 2D CAD Visualization */}
-          <div className="mt-8">
+          <div className="mt-8" id="netting-cad">
             <NettingCAD 
               length={length} 
               height={height} 

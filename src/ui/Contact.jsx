@@ -35,7 +35,9 @@ CALCULATOR RESULTS:
 - Pattern: ${data.pattern || 'N/A'}
 - Wind Speed: ${data.windSpeed || 'N/A'} m/s
 - Drag Coefficient: ${data.dragCoefficient || 'N/A'}
-- Estimated Weight: ${data.weight || 'N/A'} kg
+- Netting Weight: ${data.weight || 'N/A'} kg
+- Rope Weight: ${data.ropeWeight || 'N/A'} kg
+- Total Weight with Rope: ${data.totalWeightWithRope || 'N/A'} kg
 - Estimated Cost: $${data.cost || 'N/A'}
 - Border Rope: ${data.ropeMaterial || 'N/A'} ${data.ropeDiameter || 'N/A'}"
 `
