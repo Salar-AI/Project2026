@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 'polyester', ropeDiameter = '5/16', pattern = 'square', meshSize = 89 }) {
   const [dimensions, setDimensions] = useState({ width: 600, height: 400 })
+  const [isCopying, setIsCopying] = useState(false)
+  const svgRef = useRef(null)
   
   useEffect(() => {
     // Convert to display units and scale for visualization
@@ -49,12 +51,119 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
   const totalWidth = dimensions.width + (postWidth * 2) + 60
   const totalHeight = postHeight + 80
 
+  const copyAsImage = async () => {
+    if (!svgRef.current) return
+    
+    setIsCopying(true)
+    try {
+      // Get the SVG element
+      const svgElement = svgRef.current
+      
+      // Create a canvas to render the SVG
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('2d')
+      
+      // Set canvas size
+      canvas.width = Math.min(totalWidth, 900)
+      canvas.height = Math.min(totalHeight, 700)
+      
+      // Create an image from the SVG
+      const svgData = new XMLSerializer().serializeToString(svgElement)
+      const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' })
+      const svgUrl = URL.createObjectURL(svgBlob)
+      
+      const img = new Image()
+      img.onload = async () => {
+        // Draw the image on canvas
+        ctx.fillStyle = '#f9fafb' // Light gray background
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        ctx.drawImage(img, 0, 0)
+        
+        // Convert canvas to blob
+        canvas.toBlob(async (blob) => {
+          if (blob) {
+            try {
+              // Copy to clipboard
+              await navigator.clipboard.write([
+                new ClipboardItem({
+                  'image/png': blob
+                })
+              ])
+              
+              // Show success message
+              const button = document.querySelector('[data-copy-button]')
+              if (button) {
+                button.innerHTML = 'Copied!'
+                button.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
+                
+                setTimeout(() => {
+                  button.innerHTML = `
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    Copy as Image
+                  `
+                  button.style.background = ''
+                }, 2000)
+              }
+            } catch (err) {
+              console.error('Failed to copy image:', err)
+              alert('Failed to copy image. Please try again.')
+            }
+          }
+          
+          // Clean up
+          URL.revokeObjectURL(svgUrl)
+          setIsCopying(false)
+        }, 'image/png')
+      }
+      
+      img.onerror = () => {
+        URL.revokeObjectURL(svgUrl)
+        setIsCopying(false)
+        alert('Failed to generate image. Please try again.')
+      }
+      
+      img.src = svgUrl
+    } catch (error) {
+      console.error('Error copying image:', error)
+      setIsCopying(false)
+      alert('Failed to copy image. Please try again.')
+    }
+  }
+
   return (
     <div className="mt-6 p-6 bg-white rounded-xl border border-gray-200">
-      <h4 className="text-lg font-medium text-gray-900 mb-4">2D CAD Visualization</h4>
+      <div className="flex justify-between items-center mb-4">
+        <h4 className="text-lg font-medium text-gray-900">2D CAD Visualization</h4>
+        <button
+          data-copy-button
+          onClick={copyAsImage}
+          disabled={isCopying}
+          className="btn disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+        >
+          {isCopying ? (
+            <>
+              <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Copying...
+            </>
+          ) : (
+            <>
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copy as Image
+            </>
+          )}
+        </button>
+      </div>
       
       <div className="flex justify-center">
         <svg 
+          ref={svgRef}
           width={Math.min(totalWidth, 900)} 
           height={Math.min(totalHeight, 700)} 
           viewBox={`0 0 ${totalWidth} ${totalHeight}`}
