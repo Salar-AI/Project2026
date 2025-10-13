@@ -48,7 +48,7 @@ CALCULATOR RESULTS:
 
     const emailBody = `Subject: NEXTULTRA Netting Quote Request
 
-Dear Trevor,
+Dear Trevor and Ingolf,
 
 I am interested in getting a quote for NEXTULTRA netting products. Please find my project details below:
 
@@ -84,7 +84,7 @@ ${formData.name}`
     e.preventDefault()
     
     const emailContent = generateEmailContent()
-    const emailTo = 'trevor.schiele@badinotti.com'
+    const emailTo = 'trevor.schiele@badinotti.com,ingolf.goetz_ext@badinotti.com'
     const subject = 'NEXTULTRA Netting Quote Request'
     
     // Create mailto link
