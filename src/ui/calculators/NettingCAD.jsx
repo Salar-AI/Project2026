@@ -47,7 +47,7 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
   const postHeight = dimensions.height + 30
   const ropeThicknessPx = ropeThickness[ropeDiameter]
   const totalWidth = dimensions.width + (postWidth * 2) + 60
-  const totalHeight = postHeight + 60
+  const totalHeight = postHeight + 80
 
   return (
     <div className="mt-6 p-6 bg-white rounded-xl border border-gray-200">
@@ -63,9 +63,9 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
           {/* Ground line */}
           <line 
             x1={0} 
-            y1={totalHeight - 20} 
+            y1={totalHeight - 40} 
             x2={totalWidth} 
-            y2={totalHeight - 20} 
+            y2={totalHeight - 40} 
             stroke="#000000" 
             strokeWidth="2"
           />
@@ -73,7 +73,7 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
           {/* Left post */}
           <rect 
             x={20} 
-            y={totalHeight - postHeight - 20} 
+            y={totalHeight - postHeight - 40} 
             width={postWidth} 
             height={postHeight} 
             fill="#000000" 
@@ -84,7 +84,7 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
           {/* Right post */}
           <rect 
             x={totalWidth - 20 - postWidth} 
-            y={totalHeight - postHeight - 20} 
+            y={totalHeight - postHeight - 40} 
             width={postWidth} 
             height={postHeight} 
             fill="#000000" 
@@ -95,7 +95,7 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
           {/* Border rope around netting panel */}
           <rect 
             x={20 + postWidth + 10 - ropeThicknessPx/2} 
-            y={totalHeight - dimensions.height - 20 - ropeThicknessPx/2} 
+            y={totalHeight - dimensions.height - 40 - ropeThicknessPx/2} 
             width={dimensions.width + ropeThicknessPx} 
             height={dimensions.height + ropeThicknessPx} 
             fill="none" 
@@ -108,7 +108,7 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
           {/* Netting panel */}
           <rect 
             x={20 + postWidth + 10} 
-            y={totalHeight - dimensions.height - 20} 
+            y={totalHeight - dimensions.height - 40} 
             width={dimensions.width} 
             height={dimensions.height} 
             fill="none" 
@@ -133,9 +133,9 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
                 <line
                   key={`v-${i}`}
                   x1={20 + postWidth + 10 + (i * spacing)}
-                  y1={totalHeight - dimensions.height - 20}
+                  y1={totalHeight - dimensions.height - 40}
                   x2={20 + postWidth + 10 + (i * spacing)}
-                  y2={totalHeight - 20}
+                  y2={totalHeight - 40}
                   stroke="#000000"
                   strokeWidth="0.5"
                   opacity="0.6"
@@ -149,9 +149,9 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
                 <line
                   key={`h-${i}`}
                   x1={20 + postWidth + 10}
-                  y1={totalHeight - dimensions.height - 20 + (i * spacing)}
+                  y1={totalHeight - dimensions.height - 40 + (i * spacing)}
                   x2={20 + postWidth + 10 + dimensions.width}
-                  y2={totalHeight - dimensions.height - 20 + (i * spacing)}
+                  y2={totalHeight - dimensions.height - 40 + (i * spacing)}
                   stroke="#000000"
                   strokeWidth="0.5"
                   opacity="0.6"
@@ -166,25 +166,25 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
           {/* Width dimension */}
           <line 
             x1={20 + postWidth + 10} 
-            y1={totalHeight - 10} 
+            y1={totalHeight - 25} 
             x2={20 + postWidth + 10 + dimensions.width} 
-            y2={totalHeight - 10} 
+            y2={totalHeight - 25} 
             stroke="#000000" 
             strokeWidth="1"
           />
           <line 
             x1={20 + postWidth + 10} 
-            y1={totalHeight - 15} 
+            y1={totalHeight - 30} 
             x2={20 + postWidth + 10} 
-            y2={totalHeight - 5} 
+            y2={totalHeight - 20} 
             stroke="#000000" 
             strokeWidth="1"
           />
           <line 
             x1={20 + postWidth + 10 + dimensions.width} 
-            y1={totalHeight - 15} 
+            y1={totalHeight - 30} 
             x2={20 + postWidth + 10 + dimensions.width} 
-            y2={totalHeight - 5} 
+            y2={totalHeight - 20} 
             stroke="#000000" 
             strokeWidth="1"
           />
@@ -202,36 +202,36 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
           {/* Height dimension */}
           <line 
             x1={10} 
-            y1={totalHeight - dimensions.height - 20} 
+            y1={totalHeight - dimensions.height - 40} 
             x2={10} 
-            y2={totalHeight - 20} 
+            y2={totalHeight - 40} 
             stroke="#000000" 
             strokeWidth="1"
           />
           <line 
             x1={5} 
-            y1={totalHeight - dimensions.height - 20} 
+            y1={totalHeight - dimensions.height - 40} 
             x2={15} 
-            y2={totalHeight - dimensions.height - 20} 
+            y2={totalHeight - dimensions.height - 40} 
             stroke="#000000" 
             strokeWidth="1"
           />
           <line 
             x1={5} 
-            y1={totalHeight - 20} 
+            y1={totalHeight - 40} 
             x2={15} 
-            y2={totalHeight - 20} 
+            y2={totalHeight - 40} 
             stroke="#000000" 
             strokeWidth="1"
           />
           <text 
             x={12} 
-            y={totalHeight - dimensions.height / 2 - 20} 
+            y={totalHeight - dimensions.height / 2 - 40} 
             textAnchor="middle" 
             fill="#000000" 
             fontSize="10"
             className="font-mono"
-            transform={`rotate(-90, 12, ${totalHeight - dimensions.height / 2 - 20})`}
+            transform={`rotate(-90, 12, ${totalHeight - dimensions.height / 2 - 40})`}
           >
             {height.toFixed(1)} {unit}
           </text>
@@ -239,7 +239,7 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
           {/* Labels */}
           <text 
             x={20 + postWidth / 2} 
-            y={totalHeight - postHeight - 35} 
+            y={totalHeight - postHeight - 55} 
             textAnchor="middle" 
             fill="#000000" 
             fontSize="10"
@@ -249,7 +249,7 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
           </text>
           <text 
             x={20 + postWidth + 10 + dimensions.width / 2} 
-            y={totalHeight - dimensions.height - 35} 
+            y={totalHeight - dimensions.height - 55} 
             textAnchor="middle" 
             fill="#000000" 
             fontSize="10"
@@ -259,7 +259,7 @@ export default function NettingCAD({ length, height, unit = 'm', ropeMaterial = 
           </text>
           <text 
             x={20 + postWidth + 10 + dimensions.width / 2} 
-            y={totalHeight - dimensions.height - 50} 
+            y={totalHeight - dimensions.height - 70} 
             textAnchor="middle" 
             fill="#000000" 
             fontSize="9"
